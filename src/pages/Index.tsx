@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { WalletConnect } from "@/components/WalletConnect";
 import { TokenPurchase } from "@/components/TokenPurchase";
 import { Matchmaking } from "@/components/Matchmaking";
-import { GameRoom } from "@/components/GameRoom";
+import { SnakeGame } from "@/components/SnakeGame";
 import { GameStats } from "@/components/GameStats";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -113,7 +113,7 @@ const Index = () => {
         {currentMatch ? (
           /* Game Room View */
           <div className="max-w-4xl mx-auto">
-            <GameRoom
+            <SnakeGame
               matchId={currentMatch.matchId}
               stakeAmount={currentMatch.stakeAmount}
               onGameEnd={handleGameEnd}
@@ -177,7 +177,7 @@ const Index = () => {
                   </div>
                   <div className="flex gap-3">
                     <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">4</span>
-                    <span>Play Rock Paper Scissors</span>
+                    <span>Play competitive Snake Battle</span>
                   </div>
                   <div className="flex gap-3">
                     <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">5</span>
