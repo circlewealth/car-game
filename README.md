@@ -1,4 +1,4 @@
-
+# WeSee Sector 7 Card Game
 
 ## Overview
 
@@ -37,10 +37,10 @@ This project is built with:
 
 ```sh
 # Clone the repository
-git clone https://github.com/aryank2211/trix-stake-play.git
+git clone https://gitlab.com/aryank.22112003-group/card-game.git
 
 # Navigate to the project directory
-cd trix-stake-play
+cd card-game
 
 # Install dependencies
 npm install
@@ -88,6 +88,15 @@ src/
 - `npm run build:dev` - Build for development
 - `npm run lint` - Run ESLint
 - `npm run preview` - Preview the production build
+
+## GitLab Integration
+
+```
+cd existing_repo
+git remote add origin https://gitlab.com/aryank.22112003-group/card-game.git
+git branch -M main
+git push -uf origin main
+```
 
 ## License
 
