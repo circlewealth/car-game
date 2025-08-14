@@ -1,8 +1,8 @@
-# trix-stake-play
+# wesee sector 7
 
 ## Overview
 
-TriX Gaming Arena is a blockchain-based gaming platform that allows users to connect their MetaMask wallet, purchase game tokens, and participate in card games with cryptocurrency stakes. The platform operates on the Ethereum testnet and provides a complete transaction history for all blockchain interactions.
+WeSee Sector 7 is a blockchain-based gaming platform that allows users to connect their MetaMask wallet, purchase game tokens, and participate in card games with cryptocurrency stakes. The platform operates on the Ethereum testnet and provides a complete transaction history for all blockchain interactions.
 
 ## Features
 
