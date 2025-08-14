@@ -1,20 +1,28 @@
 import { useState, useEffect } from "react";
+import { ethers } from "ethers";
 import { WalletConnect } from "@/components/WalletConnect";
 import { TokenPurchase } from "@/components/TokenPurchase";
 import { Matchmaking } from "@/components/Matchmaking";
-import { SnakeGame } from "@/components/SnakeGame";
+import CardGame from "@/components/CardGame";
 import { GameStats } from "@/components/GameStats";
+import { TransactionHistory } from "@/components/TransactionHistory";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Gamepad2, Zap } from "lucide-react";
+import { connectWallet, getTokenBalances, purchaseGameTokens, stakeForMatch, recordTransaction } from "@/lib/web3";
+import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
+  const { toast } = useToast();
+  
   // Wallet state
   const [isWalletConnected, setIsWalletConnected] = useState(false);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [ethProvider, setEthProvider] = useState<any>(null);
+  const [signer, setSigner] = useState<ethers.Signer | null>(null);
   
   // Token balances
-  const [usdtBalance, setUsdtBalance] = useState(1000); // Simulated USDT balance
+  const [usdtBalance, setUsdtBalance] = useState(0);
   const [gtBalance, setGtBalance] = useState(0);
   
   // Game state
@@ -30,30 +38,146 @@ const Index = () => {
     losses: 0,
     totalEarnings: 0
   });
+  
+  // Transaction history
+  const [transactions, setTransactions] = useState<any[]>([]);
 
-  const handleWalletConnect = () => {
-    // Simulate MetaMask connection
-    const mockAddress = "0x742d35Cc6634C0532925a3b8D76A7A65C1C2A12";
-    setWalletAddress(mockAddress);
-    setIsWalletConnected(true);
+  // Load transaction history from local storage
+  useEffect(() => {
+    try {
+      const storedTransactions = localStorage.getItem('transactions');
+      if (storedTransactions) {
+        setTransactions(JSON.parse(storedTransactions));
+      }
+    } catch (error) {
+      console.error('Error loading transaction history:', error);
+    }
+  }, []);
+
+  // Update balances when wallet is connected
+  useEffect(() => {
+    const updateBalances = async () => {
+      if (isWalletConnected && walletAddress && signer) {
+        try {
+          const balances = await getTokenBalances(walletAddress, signer);
+          setUsdtBalance(parseFloat(balances.usdtBalance));
+          setGtBalance(parseFloat(balances.gtBalance));
+        } catch (error) {
+          console.error('Error fetching balances:', error);
+        }
+      }
+    };
+    
+    updateBalances();
+  }, [isWalletConnected, walletAddress, signer]);
+
+  const handleWalletConnect = async () => {
+    try {
+      const { address, provider, ethersProvider, signer: walletSigner } = await connectWallet();
+      setWalletAddress(address);
+      setEthProvider(provider);
+      setSigner(walletSigner);
+      setIsWalletConnected(true);
+    } catch (error) {
+      console.error('Error connecting wallet:', error);
+    }
   };
 
   const handleWalletDisconnect = () => {
     setWalletAddress(null);
+    setEthProvider(null);
+    setSigner(null);
     setIsWalletConnected(false);
   };
 
-  const handleTokenPurchase = (amount: number) => {
-    setUsdtBalance(prev => prev - amount);
-    setGtBalance(prev => prev + amount);
+  const handleTokenPurchase = async (amount: number) => {
+    if (!signer) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet first",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    try {
+      // Purchase tokens using the contract
+      const txHash = await purchaseGameTokens(amount, signer);
+      
+      // Record the transaction
+      recordTransaction('token_purchase', { 
+        amount, 
+        txHash,
+        usdtAmount: amount,
+        gtAmount: amount // 1:1 ratio as per the spec
+      });
+      
+      // Update balances
+      setUsdtBalance(prev => prev - amount);
+      setGtBalance(prev => prev + amount);
+      
+      toast({
+        title: "Tokens Purchased",
+        description: `Successfully purchased ${amount} GT tokens`
+      });
+    } catch (error) {
+      console.error('Error purchasing tokens:', error);
+      toast({
+        title: "Purchase Failed",
+        description: "Failed to purchase tokens",
+        variant: "destructive"
+      });
+    }
   };
 
-  const handleMatchFound = (stakeAmount: number, matchId: string) => {
-    setCurrentMatch({ matchId, stakeAmount });
-    setGtBalance(prev => prev - stakeAmount); // Stake the tokens
+  const handleMatchFound = async (stakeAmount: number, matchId: string) => {
+    if (!signer) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet first",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    try {
+      // Stake tokens for the match
+      const txHash = await stakeForMatch(matchId, stakeAmount, signer);
+      
+      // Record the transaction
+      recordTransaction('match_stake', { 
+        matchId, 
+        stakeAmount,
+        txHash 
+      });
+      
+      setCurrentMatch({ matchId, stakeAmount });
+      setGtBalance(prev => prev - stakeAmount); // Stake the tokens
+      
+      toast({
+        title: "Match Found",
+        description: `Successfully staked ${stakeAmount} GT tokens for match #${matchId}`
+      });
+    } catch (error) {
+      console.error('Error staking for match:', error);
+      toast({
+        title: "Staking Failed",
+        description: "Failed to stake tokens for the match",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleGameEnd = (winner: string, prize: number) => {
+    if (!currentMatch) return;
+    
+    // Record the game result transaction
+    recordTransaction('game_result', { 
+      matchId: currentMatch.matchId,
+      winner,
+      prize
+    });
+    
     if (winner === "player") {
       setGtBalance(prev => prev + prize);
       setGameStats(prev => ({
@@ -62,12 +186,22 @@ const Index = () => {
         wins: prev.wins + 1,
         totalEarnings: prev.totalEarnings + prize
       }));
+      
+      toast({
+        title: "You Won!",
+        description: `You've won ${prize} GT tokens!`
+      });
     } else if (winner === "opponent") {
       setGameStats(prev => ({
         ...prev,
         totalGames: prev.totalGames + 1,
         losses: prev.losses + 1
       }));
+      
+      toast({
+        title: "You Lost",
+        description: "Better luck next time!"
+      });
     } else {
       // Tie - return stake
       setGtBalance(prev => prev + (currentMatch?.stakeAmount || 0));
@@ -75,6 +209,11 @@ const Index = () => {
         ...prev,
         totalGames: prev.totalGames + 1
       }));
+      
+      toast({
+        title: "It's a Tie",
+        description: "Your stake has been returned"
+      });
     }
   };
 
@@ -102,7 +241,7 @@ const Index = () => {
                 </p>
               </div>
             </div>
-            <Badge variant="secondary" className="text-neon-cyan">
+            <Badge variant="outline" className="bg-neon-cyan/20 text-neon-cyan border-neon-cyan font-medium text-sm px-3 py-1">
               Testnet
             </Badge>
           </div>
@@ -113,7 +252,7 @@ const Index = () => {
         {currentMatch ? (
           /* Game Room View */
           <div className="max-w-4xl mx-auto">
-            <SnakeGame
+            <CardGame
               matchId={currentMatch.matchId}
               stakeAmount={currentMatch.stakeAmount}
               onGameEnd={handleGameEnd}
@@ -158,29 +297,46 @@ const Index = () => {
                 losses={gameStats.losses}
                 totalEarnings={gameStats.totalEarnings}
               />
+              
+              {/* Transaction History */}
+              <TransactionHistory />
 
               {/* How to Play */}
               <Card className="p-6 bg-game-card border-border">
-                <h3 className="text-lg font-bold text-foreground mb-4">How to Play</h3>
+                <h3 className="text-lg font-bold text-foreground mb-4">
+                  How to Play
+                </h3>
                 <div className="space-y-3 text-sm text-muted-foreground">
                   <div className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">1</span>
-                    <span>Connect your MetaMask wallet</span>
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
+                      1
+                    </span>
+                    <span>Connect your wallet</span>
                   </div>
                   <div className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">2</span>
-                    <span>Buy GT tokens with USDT (1:1 ratio)</span>
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
+                      2
+                    </span>
+                    <span>Purchase Game Tokens (GT) with USDT</span>
                   </div>
                   <div className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">3</span>
-                    <span>Set your stake and find an opponent</span>
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
+                      3
+                    </span>
+                    <span>Enter matchmaking to find an opponent</span>
                   </div>
                   <div className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">4</span>
-                    <span>Play competitive Snake Battle</span>
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
+                      4
+                    </span>
+                    <span>
+                      In the Card Game, a higher card wins. Ace is the highest.
+                    </span>
                   </div>
                   <div className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">5</span>
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
+                      5
+                    </span>
                     <span>Winner takes all staked tokens!</span>
                   </div>
                 </div>

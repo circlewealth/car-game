@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Coins, DollarSign } from "lucide-react";
+import { Coins, DollarSign, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface TokenPurchaseProps {
@@ -15,9 +15,10 @@ interface TokenPurchaseProps {
 
 export function TokenPurchase({ isConnected, gtBalance, usdtBalance, onPurchase }: TokenPurchaseProps) {
   const [purchaseAmount, setPurchaseAmount] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handlePurchase = () => {
+  const handlePurchase = async () => {
     const amount = parseFloat(purchaseAmount);
     if (!amount || amount <= 0) {
       toast({
@@ -36,13 +37,26 @@ export function TokenPurchase({ isConnected, gtBalance, usdtBalance, onPurchase 
       });
       return;
     }
-
-    onPurchase(amount);
-    setPurchaseAmount("");
-    toast({
-      title: "Purchase Successful",
-      description: `Purchased ${amount} GT tokens`
-    });
+    
+    try {
+      setIsLoading(true);
+      
+      // Call the parent component's onPurchase handler
+      // This will interact with the blockchain
+      await onPurchase(amount);
+      
+      // Clear the input field
+      setPurchaseAmount("");
+    } catch (error) {
+      console.error("Error purchasing tokens:", error);
+      toast({
+        title: "Transaction Failed",
+        description: "Failed to purchase tokens. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -82,18 +96,25 @@ export function TokenPurchase({ isConnected, gtBalance, usdtBalance, onPurchase 
             onChange={(e) => setPurchaseAmount(e.target.value)}
             className="bg-input border-border text-foreground"
           />
-          <p className="text-xs text-muted-foreground">
-            Rate: 1 USDT = 1 GT
+          <p className="text-xs font-medium text-foreground/70">
+            Rate: <span className="text-neon-cyan">1 USDT = 1 GT</span>
           </p>
         </div>
 
         <Button 
           variant="gold" 
           onClick={handlePurchase}
-          disabled={!isConnected || !purchaseAmount}
+          disabled={!isConnected || !purchaseAmount || isLoading}
           className="w-full"
         >
-          Purchase GT Tokens
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Processing...
+            </>
+          ) : (
+            "Purchase GT Tokens"
+          )}
         </Button>
       </div>
     </Card>

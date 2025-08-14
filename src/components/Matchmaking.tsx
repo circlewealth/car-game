@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Users, Target, Clock } from "lucide-react";
+import { Users, Target, Clock, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface MatchmakingProps {
@@ -17,7 +17,42 @@ export function Matchmaking({ isConnected, gtBalance, onMatchFound }: Matchmakin
   const [stakeAmount, setStakeAmount] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [searchProgress, setSearchProgress] = useState(0);
+  const [matchReady, setMatchReady] = useState<{amount: number, id: string} | null>(null);
+  const [isStaking, setIsStaking] = useState(false);
   const { toast } = useToast();
+
+  // Handle match found separately from progress updates
+  useEffect(() => {
+    if (matchReady) {
+      const stakeForMatch = async () => {
+        try {
+          setIsStaking(true);
+          // Call the parent component's onMatchFound handler
+          // This will interact with the blockchain
+          await onMatchFound(matchReady.amount, matchReady.id);
+          
+          toast({
+            title: "Match Found!",
+            description: "Opponent found. Preparing game room...",
+          });
+        } catch (error) {
+          console.error("Error staking for match:", error);
+          toast({
+            title: "Staking Failed",
+            description: "Failed to stake tokens for the match. Please try again.",
+            variant: "destructive"
+          });
+          setIsSearching(false);
+          setSearchProgress(0);
+        } finally {
+          setIsStaking(false);
+          setMatchReady(null);
+        }
+      };
+      
+      stakeForMatch();
+    }
+  }, [matchReady, onMatchFound, toast]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -29,11 +64,8 @@ export function Matchmaking({ isConnected, gtBalance, onMatchFound }: Matchmakin
             const matchId = `match_${Date.now()}`;
             setIsSearching(false);
             setSearchProgress(0);
-            onMatchFound(parseFloat(stakeAmount), matchId);
-            toast({
-              title: "Match Found!",
-              description: "Opponent found. Preparing game room...",
-            });
+            // Instead of calling onMatchFound directly, set matchReady state
+            setMatchReady({amount: parseFloat(stakeAmount), id: matchId});
             return 0;
           }
           return prev + 2;
@@ -41,7 +73,7 @@ export function Matchmaking({ isConnected, gtBalance, onMatchFound }: Matchmakin
       }, 100);
     }
     return () => clearInterval(interval);
-  }, [isSearching, stakeAmount, onMatchFound, toast]);
+  }, [isSearching, stakeAmount]);
 
   const handleFindMatch = () => {
     const amount = parseFloat(stakeAmount);
@@ -109,11 +141,20 @@ export function Matchmaking({ isConnected, gtBalance, onMatchFound }: Matchmakin
             <Button 
               variant="glow" 
               onClick={handleFindMatch}
-              disabled={!isConnected || !stakeAmount}
+              disabled={!isConnected || !stakeAmount || isStaking}
               className="w-full"
             >
-              <Target className="h-4 w-4 mr-2" />
-              Find Opponent
+              {isStaking ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Staking Tokens...
+                </>
+              ) : (
+                <>
+                  <Target className="h-4 w-4 mr-2" />
+                  Find Opponent
+                </>
+              )}
             </Button>
           </>
         ) : (
