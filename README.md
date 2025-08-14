@@ -1,4 +1,4 @@
-# trix-stake-play-
+# trix-stake-play
 
 ## Overview
 
@@ -37,10 +37,10 @@ This project is built with:
 
 ```sh
 # Clone the repository
-git clone https://github.com/aryank2211/trix-stake-play-.git
+git clone https://github.com/aryank2211/trix-stake-play.git
 
 # Navigate to the project directory
-cd trix-stake-play-
+cd trix-stake-play
 
 # Install dependencies
 npm install
