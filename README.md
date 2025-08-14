@@ -1,73 +1,98 @@
-# Welcome to your Lovable project
+# TriX Gaming Arena
 
-## Project info
+## Overview
 
-**URL**: https://lovable.dev/projects/6d6d96c7-199d-4beb-8524-69eb435508a4
+TriX Gaming Arena is a blockchain-based gaming platform that allows users to connect their MetaMask wallet, purchase game tokens, and participate in card games with cryptocurrency stakes. The platform operates on the Ethereum testnet and provides a complete transaction history for all blockchain interactions.
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **MetaMask Wallet Integration**: Connect your Ethereum wallet to interact with the platform
+- **Token Management**: Purchase game tokens (GT) using USDT
+- **Card Game**: Play card games with cryptocurrency stakes
+- **Transaction Recording**: Complete history of all blockchain interactions
+- **Matchmaking System**: Find opponents and stake tokens for games
+- **Game Statistics**: Track your gaming performance and earnings
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/6d6d96c7-199d-4beb-8524-69eb435508a4) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
+## Technologies
 
 This project is built with:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- **Frontend**: React, TypeScript, Vite
+- **UI Components**: shadcn/ui, Tailwind CSS
+- **Blockchain Integration**: ethers.js, Web3Modal
+- **State Management**: React Hooks
+- **Routing**: React Router
+- **Data Visualization**: Recharts
+- **Form Handling**: React Hook Form, Zod
 
-## How can I deploy this project?
+## Getting Started
 
-Simply open [Lovable](https://lovable.dev/projects/6d6d96c7-199d-4beb-8524-69eb435508a4) and click on Share -> Publish.
+### Prerequisites
 
-## Can I connect a custom domain to my Lovable project?
+- Node.js & npm - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- MetaMask browser extension
+- Ethereum testnet account with test tokens
 
-Yes, you can!
+### Installation
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+```sh
+# Clone the repository
+git clone https://github.com/aryank2211/trix-stake-play.git
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+# Navigate to the project directory
+cd trix-stake-play
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
+```
+
+### Build for Production
+
+```sh
+# Build the project
+npm run build
+
+# Preview the production build
+npm run preview
+```
+
+## Usage
+
+1. **Connect Wallet**: Click the "Connect Wallet" button to connect your MetaMask wallet
+2. **Purchase Tokens**: Use the token purchase interface to convert USDT to game tokens (GT)
+3. **Find a Match**: Enter the matchmaking queue and stake your tokens
+4. **Play the Game**: Participate in the card game when a match is found
+5. **View History**: Check your transaction history and game statistics
+
+## Project Structure
+
+```
+src/
+├── components/       # UI components
+├── contracts/        # Smart contract interfaces
+├── hooks/            # Custom React hooks
+├── lib/              # Utility functions and web3 integration
+├── pages/            # Application pages
+└── App.tsx           # Main application component
+```
+
+## Development
+
+### Available Scripts
+
+- `npm run dev` - Start the development server
+- `npm run build` - Build for production
+- `npm run build:dev` - Build for development
+- `npm run lint` - Run ESLint
+- `npm run preview` - Preview the production build
+
+## License
+
+This project is proprietary software.
+
+## Contact
+
+For questions or support, please contact the repository owner.
