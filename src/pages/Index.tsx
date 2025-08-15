@@ -141,7 +141,7 @@ const Index = () => {
     }
     
     try {
-      // Stake tokens for the match
+      // Stake tokens for the match (if amount > 0)
       const txHash = await stakeForMatch(matchId, stakeAmount, signer);
       
       // Record the transaction
@@ -152,7 +152,10 @@ const Index = () => {
       });
       
       setCurrentMatch({ matchId, stakeAmount });
-      setGtBalance(prev => prev - stakeAmount); // Stake the tokens
+      // Only deduct tokens if stake amount is greater than 0
+      if (stakeAmount > 0) {
+        setGtBalance(prev => prev - stakeAmount); // Stake the tokens
+      }
       
       toast({
         title: "Match Found",
@@ -179,7 +182,10 @@ const Index = () => {
     });
     
     if (winner === "player") {
-      setGtBalance(prev => prev + prize);
+      // Only add to balance if prize is greater than 0
+      if (prize > 0) {
+        setGtBalance(prev => prev + prize);
+      }
       setGameStats(prev => ({
         ...prev,
         totalGames: prev.totalGames + 1,
@@ -189,7 +195,7 @@ const Index = () => {
       
       toast({
         title: "You Won!",
-        description: `You've won ${prize} GT tokens!`
+        description: prize > 0 ? `You've won ${prize} GT tokens!` : "You won the match with no tokens at stake!"
       });
     } else if (winner === "opponent") {
       setGameStats(prev => ({
@@ -203,8 +209,10 @@ const Index = () => {
         description: "Better luck next time!"
       });
     } else {
-      // Tie - return stake
-      setGtBalance(prev => prev + (currentMatch?.stakeAmount || 0));
+      // Tie - return stake (if it was greater than 0)
+      if (currentMatch?.stakeAmount > 0) {
+        setGtBalance(prev => prev + (currentMatch?.stakeAmount || 0));
+      }
       setGameStats(prev => ({
         ...prev,
         totalGames: prev.totalGames + 1
@@ -212,7 +220,7 @@ const Index = () => {
       
       toast({
         title: "It's a Tie",
-        description: "Your stake has been returned"
+        description: currentMatch?.stakeAmount > 0 ? "Your stake has been returned" : "No tokens were at stake"
       });
     }
   };

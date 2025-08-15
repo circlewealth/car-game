@@ -125,6 +125,11 @@ export async function purchaseGameTokens(usdtAmount: number, signer: ethers.Sign
 // Stake tokens for a match
 export async function stakeForMatch(matchId: string, amount: number, signer: ethers.Signer) {
   try {
+    // If stake amount is 0, we don't need to call the contract
+    if (amount === 0) {
+      return "no-transaction-needed-for-zero-stake";
+    }
+    
     const { playGame } = getContracts(signer);
     
     // Convert amount to wei

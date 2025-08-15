@@ -95,7 +95,8 @@ export function CardGame({ matchId, stakeAmount, onGameEnd, onExitGame }: CardGa
           title: "You Win!",
           description: `Your ${card.display}${card.suit} beats opponent's ${opponentCard.display}${opponentCard.suit}`,
         });
-        onGameEnd("player", stakeAmount * 2);
+        // If stake amount is 0, winning amount is also 0
+        onGameEnd("player", stakeAmount > 0 ? stakeAmount * 2 : 0);
       } else if (card.value < opponentCard.value) {
         setWinner("opponent");
         toast({
@@ -109,6 +110,7 @@ export function CardGame({ matchId, stakeAmount, onGameEnd, onExitGame }: CardGa
           title: "It's a Tie!",
           description: `Both drew ${card.display}${card.suit}`,
         });
+        // In case of a tie, return the original stake (which could be 0)
         onGameEnd("tie", stakeAmount);
       }
       

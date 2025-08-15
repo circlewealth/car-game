@@ -77,10 +77,10 @@ export function Matchmaking({ isConnected, gtBalance, onMatchFound }: Matchmakin
 
   const handleFindMatch = () => {
     const amount = parseFloat(stakeAmount);
-    if (!amount || amount <= 0) {
+    if (isNaN(amount) || amount < 0) {
       toast({
         title: "Invalid Stake",
-        description: "Please enter a valid stake amount",
+        description: "Please enter a valid stake amount (0 or more)",
         variant: "destructive"
       });
       return;
